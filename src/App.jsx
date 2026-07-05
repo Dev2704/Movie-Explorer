@@ -6,9 +6,20 @@ function App() {
   const [search, setSearch] = useState("");
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function getMovies(){
-    const response = await fetch(`https://www.omdbapi.com/?s=${search}`);
+
+    if (search.trim() == ""){
+      setError("Please enter a movie name.");
+      return;
+    }
+
+    setLoading(true);
+    setMovies([]);
+    setError("");
+
+    const response = await fetch(`https://www.omdbapi.com/?&s=${search}`);
 
     const data  = await response.json();
 
@@ -19,6 +30,8 @@ function App() {
       setMovies([]);
       setError("Movie Not Found!!");
     }
+
+    setLoading(false);
 
   }
 
@@ -31,28 +44,42 @@ function App() {
         <input onChange={(event) => setSearch(event.target.value)} 
         type="text"
         value={search}
-        placeholder="Search movies..." />
-        
+        placeholder="Search movies..." 
+        onKeyDown={(event) => {
+          if (event.key == "Enter"){
+            getMovies();
+          }
+        }}/>
 
         <button onClick={getMovies}>Search</button>
 
-        <button onClick={() => setSearch("")}>Clear</button>
+        <button onClick={() => {setSearch(""); setMovies([]); setError("")}}>Clear</button>
 
       </div>
+
+      {loading && <p>🔍 Searching movies...</p>}
       
+      {error && <p className="error">{error}</p>}
+
+      <div className='movies'>
       {movies.map((movie) => (
         <div className='movie-card' key={movie.imdbID}>
 
           <img
-            src={movie.Poster}
+            src={
+              movie.Poster !== "N/A"
+              ? movie.Poster
+              : "https://placehold.co/300x450?text=No+Poster"
+            }
             alt={movie.Title}
-          
           />
+
           <h3>{movie.Title}</h3>
           <p>{movie.Year}</p>
 
         </div>
       ))}
+      </div>
     </div>
   )
 }
