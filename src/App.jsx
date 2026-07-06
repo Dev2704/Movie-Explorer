@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 function App() {
+  
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState("Batman");
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() =>{
+    getMovies();
+  }, []);
   async function getMovies(){
 
     if (search.trim() == ""){
