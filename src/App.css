@@ -98,3 +98,25 @@ p {
   color: #ff5d5d;
   font-weight: 600;
 }
+
+.favorite-btn {
+  margin-top: 12px;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: #2f313d;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.favorite-btn:hover {
+  background: #44485a;
+  transform: scale(1.08);
+}
+
+.favorite-btn:active {
+  transform: scale(0.95);
+}

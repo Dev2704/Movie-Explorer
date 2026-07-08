@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import './App.css'
+import MovieCard from "./components/MovieCard";
 
 function App() {
   
@@ -8,6 +9,7 @@ function App() {
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fav, setFav] = useState([]);
 
   useEffect(() =>{
     getMovies();
@@ -23,7 +25,7 @@ function App() {
     setMovies([]);
     setError("");
 
-    const response = await fetch(`https://www.omdbapi.com/?&s=${search}`);
+    const response = await fetch(`https://www.omdbapi.com/?apikey=${import.meta.env.VITE_OMDB_API_KEY}&s=${search}`);
 
     const data  = await response.json();
 
@@ -37,6 +39,18 @@ function App() {
 
     setLoading(false);
 
+  }
+
+  function toggleFav(movie){
+    const exists = fav.some((favMovie) => favMovie.imdbID === movie.imdbID);
+
+    if (exists) {
+      setFav(
+        fav.filter((favMovie) => favMovie.imdbID !== movie.imdbID)
+      ) 
+    } else {
+      setFav([...fav, movie]);
+    }
   }
 
   return (
@@ -67,21 +81,12 @@ function App() {
 
       <div className='movies'>
       {movies.map((movie) => (
-        <div className='movie-card' key={movie.imdbID}>
-
-          <img
-            src={
-              movie.Poster !== "N/A"
-              ? movie.Poster
-              : "https://placehold.co/300x450?text=No+Poster"
-            }
-            alt={movie.Title}
-          />
-
-          <h3>{movie.Title}</h3>
-          <p>{movie.Year}</p>
-
-        </div>
+        <MovieCard 
+          key={movie.imdbID}
+          movie = {movie}
+          favorites = {fav}
+          toggleFav = {toggleFav}
+        />
       ))}
       </div>
     </div>
