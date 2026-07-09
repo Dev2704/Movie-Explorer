@@ -91,7 +91,6 @@ src/
 ## 🎯 Future Improvements
 
 - 🎬 Movie Details page
-- 🌙 Dark Mode
 - 🌐 React Router
 - ⭐ IMDb ratings
 - 🎭 Genre filters
