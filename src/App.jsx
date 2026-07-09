@@ -5,15 +5,20 @@ import MovieCard from "./components/MovieCard";
 function App() {
   
 
-  const [search, setSearch] = useState("Batman");
+  const [search, setSearch] = useState("");
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [fav, setFav] = useState([]);
+  
+  const [fav, setFav] = useState(() => {
+    const saved = localStorage.getItem("favorite");
+    return saved ? JSON.parse(saved) : [];
+  });
 
-  useEffect(() =>{
-    getMovies();
-  }, []);
+  useEffect(() => {
+    localStorage.setItem("favorite", JSON.stringify(fav))
+  }, [fav]);
+
   async function getMovies(){
 
     if (search.trim() == ""){
@@ -41,6 +46,10 @@ function App() {
 
   }
 
+  function goHome(){
+    window.location.reload();
+  }
+
   function toggleFav(movie){
     const exists = fav.some((favMovie) => favMovie.imdbID === movie.imdbID);
 
@@ -53,9 +62,11 @@ function App() {
     }
   }
 
+  console.log("Current favorites:", fav);
+
   return (
     <div className='container'>
-      <h1>Movie Explorer</h1>
+      <h1 onClick={goHome}>Movie Explorer</h1>
       <p>Welcome</p>
 
       <div className='search-bar'>
@@ -89,6 +100,29 @@ function App() {
         />
       ))}
       </div>
+
+      {fav.length > 0 ? (
+      <>
+        <h3 className="favorites-heading">
+          💗 Favorites ({fav.length})
+        </h3>
+
+        <div className="movies">
+          {fav.map((movie) => (
+            <MovieCard
+              key={movie.imdbID}
+              movie={movie}
+              favorites={fav}
+              toggleFav={toggleFav}
+            />
+          ))}
+        </div>
+      </>
+      ) : (
+        <p className="empty-favorites">
+          💗 No favorite movies yet. Click the heart on any movie to add one!
+        </p>
+      )}
     </div>
   )
 }
